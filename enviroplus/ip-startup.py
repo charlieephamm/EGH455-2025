@@ -75,7 +75,6 @@ message = ""
 # The position of the top bar
 top_pos = 25
 
-
 # Displays data and text on the 0.96" LCD
 def display_text(variable, data, unit):
     # Maintain length of list
@@ -137,13 +136,12 @@ x1, y1, x2, y2 = font.getbbox(message)
 size_x = x2 - x1
 size_y = y2 - y1
 
-# Calculate text position
-x = (WIDTH - size_x) / 2 - 50
-y = (HEIGHT / 2) - (size_y / 2) - 10
+# # Calculate text position
+# x = (WIDTH - size_x) / 2 - 50
+# y = (HEIGHT / 2) - (size_y / 2) - 10
 
 # The main loop
 try:
-    W, H = st7735.width, st7735.height
     while True:
         proximity = ltr559.get_proximity()
 
@@ -156,14 +154,24 @@ try:
         # One mode for each variable
         if mode == 0:
             # variable = "ip"
-            # Retrieiving IP Address
-            message = get_ip()
+                message = get_ip()
 
-            # Draw background rectangle and write text.
-            draw.rectangle((0, 0, W, H), back_colour)
-            draw.text((x, y), message, font=font, fill=text_colour)
-            st7735.display(img)
-            print("ip")
+                # Clear the screen
+                draw.rectangle((0, 0, WIDTH, HEIGHT), fill=back_colour)
+
+                # --- Compute centered position for *this* message ---
+                x1, y1, x2, y2 = font.getbbox(message)
+                size_x = x2 - x1
+                size_y = y2 - y1
+                x = (WIDTH - size_x) / 2
+                y = (HEIGHT - size_y) / 2
+
+                # Draw centered text
+                draw.text((x, y), message, font=font, fill=text_colour)
+
+                # Push to display
+                st7735.display(img)
+                print("ip")
 
         if mode == 1:
             # variable = "live_feed"
@@ -171,7 +179,7 @@ try:
             live_feed_path  = os.path.abspath(os.path.expanduser("../target-recog/rgb_data/image3.jpg"))
 
             with Image.open(live_feed_path) as frame:
-                frame = frame.convert("RGB").resize((W, H), Image.BILINEAR)
+                frame = frame.convert("RGB").resize((WIDTH, HEIGHT), Image.BILINEAR)
                 st7735.display(frame)
             print("live_feed")
 
